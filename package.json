@@ -1,0 +1,27 @@
+{
+  "name": "mch-operations-console",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Minimal non-business engineering sample for the operations console.",
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "verify:boundaries": "pwsh -NoLogo -NoProfile -File scripts/verify-engineering-boundaries.ps1"
+  },
+  "dependencies": {
+    "pinia": "4.0.2",
+    "tdesign-vue-next": "1.20.5",
+    "vue": "3.5.40"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0",
+    "vue-tsc": "^3.3.8"
+  }
+}
