@@ -21,4 +21,4 @@ pnpm verify:boundaries
 pnpm build
 ```
 
-The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. See [ownership](./docs/OWNERSHIP.md).
+The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. See [ownership](./docs/OWNERSHIP.md) and the [main branch target gate](./docs/BRANCH-PROTECTION.md).
