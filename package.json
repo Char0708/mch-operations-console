@@ -2,26 +2,33 @@
   "name": "mch-operations-console",
   "private": true,
   "version": "0.0.0",
-  "description": "Minimal non-business engineering sample for the operations console.",
+  "description": "R1 pure-synthetic maternal and child health operations console.",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "test": "vitest run",
     "preview": "vite preview",
     "verify:boundaries": "pwsh -NoLogo -NoProfile -File scripts/verify-engineering-boundaries.ps1"
   },
   "dependencies": {
+    "ogl": "^1.0.11",
     "pinia": "4.0.2",
     "tdesign-vue-next": "1.20.5",
-    "vue": "3.5.40"
+    "tdesign-icons-vue-next": "0.4.9",
+    "vue": "3.5.40",
+    "vue-router": "5.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
+    "@vue/test-utils": "2.4.11",
+    "jsdom": "30.0.1",
     "typescript": "~6.0.2",
     "vite": "^8.2.0",
+    "vitest": "4.1.10",
     "vue-tsc": "^3.3.8"
   }
 }
