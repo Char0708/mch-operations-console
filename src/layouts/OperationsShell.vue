@@ -10,6 +10,7 @@ import {
   TaskChecked1Icon,
 } from 'tdesign-icons-vue-next'
 import OpsSearchField from '../components/ops/OpsSearchField.vue'
+import { operationsAccountDisplayId } from '../services/displayIdentifiers'
 import { useSessionStore } from '../stores/session'
 
 const route = useRoute()
@@ -24,6 +25,8 @@ const roleLabel = computed(() => ({
   CONTENT_REVIEWER: '专业复核',
   PLATFORM_ADMIN: '平台管理员',
 }[session.role ?? 'CONTENT_EDITOR']))
+const accountDisplayId = computed(() => session.session?.accountDisplayId
+  || operationsAccountDisplayId(session.session?.accountId))
 
 function logout() {
   session.logout()
@@ -80,7 +83,7 @@ function logout() {
         />
         <button class="icon-button" aria-label="通知" title="通知"><notification-icon /></button>
         <button class="icon-button" aria-label="待办" title="待办"><task-checked1-icon /></button>
-        <div class="account-chip"><span class="avatar">{{ roleLabel.slice(0, 1) }}</span><div><b>{{ roleLabel }}</b><small>{{ session.session?.accountId.slice(0, 8) }}</small></div></div>
+        <div class="account-chip"><span class="avatar">{{ roleLabel.slice(0, 1) }}</span><div><b>{{ roleLabel }}</b><small>{{ accountDisplayId }}</small></div></div>
         <button class="icon-button logout-button" aria-label="退出登录" title="退出登录" @click="logout"><logout-icon /></button>
       </header>
       <main class="page-canvas" data-testid="business-content"><router-view /></main>

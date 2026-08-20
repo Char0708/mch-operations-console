@@ -19,6 +19,7 @@ import PublicDailyChangePreview from '../components/ops/PublicDailyChangePreview
 import StatusTag from '../components/StatusTag.vue'
 import { opsApi } from '../services/api'
 import type { ContentVersion } from '../services/contracts'
+import { operationsAccountDisplayId } from '../services/displayIdentifiers'
 import { useSessionStore } from '../stores/session'
 
 const DAILY_COPY_LIMIT = 32
@@ -90,6 +91,8 @@ const selectedAudience = computed({
 const isEdit = computed(() => typeof route.params.contentId === 'string')
 const requestedVersionId = computed(() => typeof route.params.versionId === 'string' ? route.params.versionId : null)
 const accountId = computed(() => session.session?.accountId ?? '')
+const accountDisplayId = computed(() => session.session?.accountDisplayId
+  || operationsAccountDisplayId(accountId.value))
 const isSelf = computed(() => Boolean(existing.value) && (
   existing.value!.authorActorId === accountId.value
   || existing.value!.submittedByActorId === accountId.value
@@ -115,8 +118,8 @@ const workflowStatePlaceholder = computed(() => {
   return loading.value ? '加载中' : '不可用'
 })
 const workflowAuthorLabel = computed(() => {
-  if (existing.value) return existing.value.authorActorId
-  if (!isEdit.value) return accountId.value || '尚未创建'
+  if (existing.value) return operationsAccountDisplayId(existing.value.authorActorId)
+  if (!isEdit.value) return accountDisplayId.value || '尚未创建'
   return loading.value ? '读取中' : '未知'
 })
 const slotLabel = computed(() => {
@@ -355,17 +358,17 @@ onMounted(() => load().catch((reason) => {
         <div class="workflow-body">
           <div class="account-summary">
             <span>当前账户</span>
-            <b>{{ roleLabel }} · {{ accountId || '未知账户' }}</b>
+            <b>{{ roleLabel }} · {{ accountDisplayId || '未知账户' }}</b>
           </div>
           <ol class="workflow-timeline" aria-label="内容状态过程">
             <li :class="{ active: (!isEdit && !existing) || existing?.status === 'DRAFT', complete: Boolean(existing && existing.status !== 'DRAFT') }">
               <span></span><div><b>草稿</b><small>撰写 32 字每日变化文案</small></div>
             </li>
             <li :class="{ active: existing?.status === 'IN_REVIEW', complete: ['APPROVED', 'REJECTED', 'PUBLISHED'].includes(existing?.status ?? '') }">
-              <span></span><div><b>提交</b><small>{{ existing?.submittedByActorId || '等待提交' }}</small></div>
+              <span></span><div><b>提交</b><small>{{ operationsAccountDisplayId(existing?.submittedByActorId) || '等待提交' }}</small></div>
             </li>
             <li :class="{ active: existing?.status === 'APPROVED', complete: existing?.status === 'PUBLISHED', returned: existing?.status === 'REJECTED' }">
-              <span></span><div><b>{{ existing?.status === 'REJECTED' ? '复核退回' : '复核' }}</b><small>{{ existing?.reviewerActorId || '等待异人复核' }}</small></div>
+              <span></span><div><b>{{ existing?.status === 'REJECTED' ? '复核退回' : '复核' }}</b><small>{{ operationsAccountDisplayId(existing?.reviewerActorId) || '等待异人复核' }}</small></div>
             </li>
             <li :class="{ active: existing?.status === 'PUBLISHED' }">
               <span></span><div><b>{{ existing?.status === 'REJECTED' ? '发布不适用' : '发布' }}</b><small>{{ existing?.status === 'REJECTED' ? '当前退回版本无发布动作' : existing?.status === 'PUBLISHED' ? '版本已发布' : '等待单独确认' }}</small></div>
@@ -373,8 +376,8 @@ onMounted(() => load().catch((reason) => {
           </ol>
           <dl class="actor-grid">
             <div><dt>作者</dt><dd>{{ workflowAuthorLabel }}</dd></div>
-            <div><dt>提交者</dt><dd>{{ existing?.submittedByActorId || '暂无' }}</dd></div>
-            <div><dt>复核者</dt><dd>{{ existing?.reviewerActorId || '暂无' }}</dd></div>
+            <div><dt>提交者</dt><dd>{{ operationsAccountDisplayId(existing?.submittedByActorId) || '暂无' }}</dd></div>
+            <div><dt>复核者</dt><dd>{{ operationsAccountDisplayId(existing?.reviewerActorId) || '暂无' }}</dd></div>
           </dl>
         </div>
       </section>

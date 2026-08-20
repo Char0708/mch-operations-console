@@ -37,7 +37,8 @@ describe('运营后台全局外壳', () => {
   beforeEach(() => {
     localStorage.clear()
     localStorage.setItem('mch-ops-session', JSON.stringify({
-      accountId: 'platform-admin',
+      accountId: '10000000000000000000000000000003',
+      accountDisplayId: 'OP0003',
       sessionToken: 'token',
       role: 'PLATFORM_ADMIN',
       profileStatus: 'READY',
@@ -56,6 +57,15 @@ describe('运营后台全局外壳', () => {
     expect(wrapper.get('nav').text()).toContain('怀孕')
     expect(wrapper.get('a[href="/contents"]').text()).toBe('每日变化')
     expect(wrapper.text()).not.toMatch(/服务运营|用户服务|数据运营|渠道|系统设置/)
+  })
+
+  it('账户标签只显示短展示编号且不暴露内部主键', () => {
+    const wrapper = mountShell()
+    const chip = wrapper.get('.account-chip')
+
+    expect(chip.text()).toContain('OP0003')
+    expect(chip.text()).not.toContain('10000000000000000000000000000003')
+    expect(chip.text()).not.toContain('10000000')
   })
 
   it('可展开收起内容菜单并同步可访问状态', async () => {

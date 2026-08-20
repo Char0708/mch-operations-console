@@ -2,10 +2,16 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { opsApi, tokenKey } from '../services/api'
 import type { AuthResult, OpsRole } from '../services/contracts'
+import { operationsAccountDisplayId } from '../services/displayIdentifiers'
 
 function storedSession(): AuthResult | null {
   try {
-    return JSON.parse(localStorage.getItem(tokenKey) ?? 'null') as AuthResult | null
+    const stored = JSON.parse(localStorage.getItem(tokenKey) ?? 'null') as AuthResult | null
+    if (!stored) return null
+    return {
+      ...stored,
+      accountDisplayId: stored.accountDisplayId || operationsAccountDisplayId(stored.accountId),
+    }
   } catch {
     return null
   }

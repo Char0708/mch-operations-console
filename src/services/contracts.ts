@@ -3,6 +3,7 @@ export type ContentStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED' | 'P
 
 export interface AuthResult {
   accountId: string
+  accountDisplayId: string
   sessionToken: string
   role: OpsRole
   profileStatus: string

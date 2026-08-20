@@ -111,7 +111,7 @@ function getSlotSelect(wrapper: VueWrapper, testId: string) {
 
 function setSession(role: OpsRole, accountId: string) {
   localStorage.setItem('mch-ops-session', JSON.stringify({
-    accountId, sessionToken: 'token', role, profileStatus: 'READY', synthetic: true,
+    accountId, accountDisplayId: accountId, sessionToken: 'token', role, profileStatus: 'READY', synthetic: true,
   }))
   setActivePinia(createPinia())
 }
@@ -235,6 +235,43 @@ describe('内容编辑页', () => {
     expect(workflow.findAll('[aria-label="内容状态过程"] > li')).toHaveLength(4)
     expect(workflow.findAll('.actor-grid > div')).toHaveLength(3)
     expect(workflow.text()).toContain('业务运营 · editor-1')
+  })
+
+  it('状态卡只显示短账户编号并继续用内部主键判断权限', async () => {
+    const adminId = '10000000000000000000000000000003'
+    const editorId = '10000000000000000000000000000001'
+    const reviewerId = '10000000000000000000000000000002'
+    localStorage.setItem('mch-ops-session', JSON.stringify({
+      accountId: adminId,
+      accountDisplayId: 'OP0003',
+      sessionToken: 'token',
+      role: 'PLATFORM_ADMIN',
+      profileStatus: 'READY',
+      synthetic: true,
+    }))
+    setActivePinia(createPinia())
+    route.params.contentId = 'content-short-display-id'
+    contentRequest.mockResolvedValue({
+      contentId: route.params.contentId,
+      currentPublishedVersionId: null,
+      versions: [version({
+        status: 'REJECTED',
+        authorActorId: editorId,
+        submittedByActorId: editorId,
+        reviewerActorId: reviewerId,
+      })],
+    })
+
+    const wrapper = await mountEditor()
+    const workflow = wrapper.get('[data-testid="content-workflow-status"]')
+
+    expect(workflow.text()).toContain('平台管理员 · OP0003')
+    expect(workflow.text()).toContain('OP0001')
+    expect(workflow.text()).toContain('OP0002')
+    expect(workflow.text()).not.toContain(adminId)
+    expect(workflow.text()).not.toContain(editorId)
+    expect(workflow.text()).not.toContain(reviewerId)
+    expect(wrapper.find('[data-testid="publish-button"]').exists()).toBe(false)
   })
 
   it.each(['DRAFT', 'IN_REVIEW', 'APPROVED', 'REJECTED', 'PUBLISHED'] as const)('%s 与新建入口使用同一紧凑状态过程卡 DOM', async (status) => {
